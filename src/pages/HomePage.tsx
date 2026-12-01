@@ -28,6 +28,10 @@ export function HomePage() {
               Brown<span className="spread__mark">.</span>
             </span>
           </h1>
+          <p className="spread__intro">
+            I'm a Cornell computer science student building reliable backend systems, applied AI
+            solutions, and software that solves real-world problems.
+          </p>
           <div className="spread__aside">
             <p className="spread__role">Software Engineer.</p>
             <ul className="spread__areas">
@@ -40,6 +44,30 @@ export function HomePage() {
               <span aria-hidden="true"> ↓</span>
             </a>
           </div>
+          <nav className="spread__links" aria-label="Professional links">
+            <ul>
+              <li>
+                <span>
+                  Résumé <span className="spread__pending">Not set</span>
+                </span>
+              </li>
+              <li>
+                <span>
+                  LinkedIn <span className="spread__pending">Not set</span>
+                </span>
+              </li>
+              <li>
+                <span>
+                  GitHub <span className="spread__pending">Not set</span>
+                </span>
+              </li>
+              <li>
+                <span>
+                  Contact <span className="spread__pending">Not set</span>
+                </span>
+              </li>
+            </ul>
+          </nav>
         </section>
 
         <section className="work" id="work" aria-labelledby="work-heading">

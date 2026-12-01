@@ -106,7 +106,7 @@ body.route-home {
   max-width: 100%;
   color: var(--slate);
   font-family: "Archivo Black", "Arial Black", Impact, sans-serif;
-  font-size: clamp(4.4rem, 17.6cqi, 12.4rem);
+  font-size: clamp(3.5rem, 13.2cqi, 9.6rem);
   font-weight: 400;
   letter-spacing: -0.055em;
   line-height: 0.78;
@@ -119,6 +119,14 @@ body.route-home {
 
 .spread__mark {
   color: var(--teal);
+}
+
+.spread__intro {
+  max-width: 42rem;
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: clamp(1.05rem, 1.5vw, 1.2rem);
+  line-height: 1.45;
 }
 
 .spread__aside {
@@ -145,11 +153,19 @@ body.route-home {
   margin: 0;
   padding: 0;
   list-style: none;
-  color: var(--ink-soft);
+  color: var(--slate);
+  font-size: clamp(1.08rem, 1.7vw, 1.32rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.spread__areas li {
+  padding-left: 0.7rem;
+  border-left: 2px solid var(--teal);
 }
 
 .spread__areas li + li {
-  margin-top: 0.35rem;
+  margin-top: 0.5rem;
 }
 
 .spread__next {
@@ -157,6 +173,28 @@ body.route-home {
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
+}
+
+.spread__links ul {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.65rem 1.5rem;
+  margin: 0.35rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.spread__pending {
+  margin-left: 0.35rem;
+  color: var(--ink-soft);
+  font-family: "IBM Plex Mono", ui-monospace, "Cascadia Code", monospace;
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
 }
 
 .work {
