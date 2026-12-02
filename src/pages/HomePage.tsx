@@ -98,7 +98,7 @@ export function HomePage() {
                 <span className="preview__open">View the state flow</span>
               </a>
 
-              <article className="preview preview--maint" aria-labelledby="maint-heading">
+              <a className="preview preview--maint" href="#/maintenanceflow">
                 <p className="preview__kicker">02 / Applied AI</p>
                 <h3 id="maint-heading">MaintenanceFlow</h3>
                 <p className="preview__summary">
@@ -117,8 +117,8 @@ export function HomePage() {
                     </p>
                   </div>
                 </div>
-                <p className="preview__soon">Case study coming soon</p>
-              </article>
+                <span className="preview__open">Open the simulation</span>
+              </a>
             </div>
           </div>
         </section>

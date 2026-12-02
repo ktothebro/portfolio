@@ -6,16 +6,7 @@ export function EditorialIntro() {
     <header className="intro">
       <p className="kicker">AffirmaJourney</p>
       <h2>Interactive state flow</h2>
-      <p className="lede">
-        An assigned sequence and each step inside it follow two linked lifecycles. One governs the
-        assignment as a whole. The other governs a single step. They meet when a sequence finishes
-        or is cancelled.
-      </p>
-      <p className="instructions">
-        Select a state or a transition in either diagram. The inspection panel explains what it
-        means, what can happen next, and where the lifecycles affect each other. Drag a diagram to
-        pan it. Use its zoom controls to resize it. Press Escape to clear the selection.
-      </p>
+      <p className="lede">Explore how automated sequences and individual steps coordinate execution.</p>
       <dl className="meta">
         <div>
           <dt>Sequence status</dt>

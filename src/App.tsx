@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { ProjectLayer, type ProjectPhase } from './components/ProjectLayer';
 import { AffirmaJourneyPage } from './pages/AffirmaJourneyPage';
 import { HomePage } from './pages/HomePage';
+import { MaintenanceFlowPage } from './pages/MaintenanceFlowPage';
 
-type Route = 'home' | 'affirmajourney';
+type Route = 'home' | 'affirmajourney' | 'maintenanceflow';
 
 const PEEL_MS = 400;
 
@@ -13,6 +14,9 @@ function routeFromHash(): Route {
   const normalized = path.replace(/\/+$/, '') || '/';
   if (normalized === '/affirmajourney') {
     return 'affirmajourney';
+  }
+  if (normalized === '/maintenanceflow') {
+    return 'maintenanceflow';
   }
   return 'home';
 }
@@ -29,10 +33,14 @@ export default function App() {
   );
   const [phase, setPhase] = useState<ProjectPhase>(initialRoute === 'home' ? 'open' : 'enter');
   const projectRef = useRef(project);
+  const lastProject = useRef(project);
   const openedRef = useRef(initialRoute !== 'home');
   const focusedRef = useRef(false);
 
   projectRef.current = project;
+  if (project) {
+    lastProject.current = project;
+  }
 
   useEffect(() => {
     const onHashChange = () => setRoute(routeFromHash());
@@ -104,7 +112,9 @@ export default function App() {
       if (!openedRef.current) {
         return;
       }
-      document.querySelector<HTMLElement>('a.preview--affirm')?.focus();
+      const selector =
+        lastProject.current === 'maintenanceflow' ? 'a.preview--maint' : 'a.preview--affirm';
+      document.querySelector<HTMLElement>(selector)?.focus();
       return;
     }
     openedRef.current = true;
@@ -122,6 +132,11 @@ export default function App() {
       {project === 'affirmajourney' ? (
         <ProjectLayer phase={phase}>
           <AffirmaJourneyPage />
+        </ProjectLayer>
+      ) : null}
+      {project === 'maintenanceflow' ? (
+        <ProjectLayer phase={phase} surface="#f7f3e8" scheme="light" ink="#263b35">
+          <MaintenanceFlowPage />
         </ProjectLayer>
       ) : null}
     </>

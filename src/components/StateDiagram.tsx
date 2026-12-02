@@ -70,7 +70,7 @@ function ViewportSync({ container }: { container: RefObject<HTMLDivElement | nul
     frame = requestAnimationFrame(() => fit(false));
     const observer = new ResizeObserver(() => {
       const width = element.clientWidth;
-      if (Math.abs(width - lastWidth) < 48) {
+      if (width < 48 || Math.abs(width - lastWidth) < 48) {
         return;
       }
       lastWidth = width;
