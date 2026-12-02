@@ -47,11 +47,7 @@ export function AffirmaJourneyPage() {
         {announcement}
       </p>
       <div className="mast">
-        <p>
-          <a href="#/">Index</a>
-          <span aria-hidden="true"> · </span>
-          AJ / State flow
-        </p>
+        <p>AJ / State flow</p>
         <p>Sequence × Step</p>
       </div>
       <main className="page">
