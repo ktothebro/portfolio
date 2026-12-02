@@ -52,9 +52,9 @@ export function HomePage() {
                 </span>
               </li>
               <li>
-                <span>
-                  LinkedIn <span className="spread__pending">Not set</span>
-                </span>
+                <a href="https://www.linkedin.com/in/kai-r-brown/" target="_blank" rel="noopener noreferrer">
+                  LinkedIn
+                </a>
               </li>
               <li>
                 <span>
@@ -62,9 +62,7 @@ export function HomePage() {
                 </span>
               </li>
               <li>
-                <span>
-                  Contact <span className="spread__pending">Not set</span>
-                </span>
+                <a href="mailto:ktothebro@gmail.com">Contact Me</a>
               </li>
             </ul>
           </nav>
