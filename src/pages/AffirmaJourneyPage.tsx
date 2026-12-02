@@ -6,6 +6,7 @@ import { sequenceMachine } from '../affirm/sequenceMachine';
 import { stepMachine } from '../affirm/stepMachine';
 import type { Selection } from '../affirm/types';
 import { EditorialIntro } from '../components/EditorialIntro';
+import { ProjectContext } from '../components/ProjectContext';
 import { StateDiagram } from '../components/StateDiagram';
 import { StateInspector } from '../components/StateInspector';
 
@@ -51,6 +52,7 @@ export function AffirmaJourneyPage() {
         <p>Sequence × Step</p>
       </div>
       <main className="page">
+        <ProjectContext />
         <EditorialIntro />
         <div className="diagrams">
           {[sequenceMachine, stepMachine].map((machine) => (

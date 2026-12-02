@@ -5,7 +5,7 @@ export function EditorialIntro() {
   return (
     <header className="intro">
       <p className="kicker">AffirmaJourney</p>
-      <h1>Interactive state flow</h1>
+      <h2>Interactive state flow</h2>
       <p className="lede">
         An assigned sequence and each step inside it follow two linked lifecycles. One governs the
         assignment as a whole. The other governs a single step. They meet when a sequence finishes
