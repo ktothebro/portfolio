@@ -32,9 +32,7 @@ body.route-home {
 
 .home-mast {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 1rem 1.5rem;
+  justify-content: center;
   width: var(--page);
   margin: 0 auto;
   padding: 0.9rem 0;
@@ -44,15 +42,10 @@ body.route-home {
   text-transform: uppercase;
 }
 
-.home-mast__mark {
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-decoration: none;
-}
-
 .home-mast__nav {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 0.35rem 1.25rem;
 }
 
@@ -61,17 +54,8 @@ body.route-home {
 }
 
 .home-mast__nav a:hover,
-.home-mast__mark:hover,
 .spread__next:hover {
   color: var(--teal);
-}
-
-.home-mast__meta {
-  margin: 0;
-  color: var(--ink-soft);
-  font-family: "IBM Plex Mono", ui-monospace, "Cascadia Code", monospace;
-  font-size: 0.68rem;
-  letter-spacing: 0.14em;
 }
 
 .spread {
@@ -83,8 +67,6 @@ body.route-home {
   container-type: inline-size;
 }
 
-.spread__index,
-.work__index,
 .preview__kicker,
 .chat__who,
 .preview__soon {
@@ -93,11 +75,6 @@ body.route-home {
   font-size: 0.68rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-}
-
-.spread__index {
-  grid-column: 1 / -1;
-  color: var(--teal);
 }
 
 .spread__name {
@@ -242,15 +219,8 @@ a.preview:focus-visible {
 }
 
 .work__header {
-  display: flex;
-  align-items: baseline;
-  gap: 0.8rem;
   margin-bottom: clamp(2.25rem, 2.6vw, 2.35rem);
   background: transparent;
-}
-
-.work__index {
-  color: var(--aqua);
 }
 
 .work h2 {
@@ -436,15 +406,6 @@ a.preview .preview__open::after {
 }
 
 @media (max-width: 800px) {
-  .home-mast {
-    align-items: flex-start;
-    flex-wrap: wrap;
-  }
-
-  .home-mast__meta {
-    width: 100%;
-  }
-
   .spread__aside {
     grid-template-columns: 1fr;
     justify-items: start;

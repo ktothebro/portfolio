@@ -113,10 +113,6 @@ export function AffirmaJourneyPage() {
       <p className="sr-only" aria-live="polite" aria-atomic="true">
         {announcement}
       </p>
-      <div className="mast">
-        <p>AJ / State flow</p>
-        <p>Sequence × Step</p>
-      </div>
       <main className="page">
         <ProjectContext />
         <EditorialIntro />

@@ -9,19 +9,14 @@ export function HomePage() {
   return (
     <div className="home">
       <header className="home-mast">
-        <a className="home-mast__mark" href="#/">
-          Kai Brown
-        </a>
         <nav className="home-mast__nav" aria-label="Primary">
           <a href="#work">Selected Work</a>
           <a href="#/affirmajourney">AffirmaJourney</a>
         </nav>
-        <p className="home-mast__meta">Portfolio</p>
       </header>
 
       <main>
         <section className="spread" aria-labelledby="opening-heading">
-          <p className="spread__index">01 — Opening</p>
           <h1 id="opening-heading" className="spread__name">
             <span className="spread__line">Kai</span>
             <span className="spread__line">
@@ -71,7 +66,6 @@ export function HomePage() {
         <section className="work" id="work" aria-labelledby="work-heading">
           <div className="work__inner">
             <header className="work__header">
-              <p className="work__index">02</p>
               <h2 id="work-heading">Selected Work</h2>
             </header>
             <div className="work__layout">

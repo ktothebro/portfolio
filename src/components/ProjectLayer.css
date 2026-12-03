@@ -1,5 +1,7 @@
 .project-layer {
   --project-surface: #101214;
+  --project-tab-size: min(4.32rem, max(2.7rem, 14.4vw), 7.6vw);
+  --project-tab-clearance: calc(var(--project-tab-size) * 3.6);
 
   position: fixed;
   inset: 0;
@@ -24,7 +26,7 @@
 
 .project-layer__body {
   min-height: 100%;
-  padding-top: 2.75rem;
+  padding-top: var(--project-tab-clearance);
 }
 
 .project-tab {
@@ -34,36 +36,29 @@
   z-index: 8;
   display: inline-flex;
   align-items: center;
-  padding: 0.72rem 1.7rem 0.72rem 0.85rem;
+  padding: 1em 2.36em 1em 1.18em;
   background: linear-gradient(115deg, #f5f6fa 0 78%, #269a80 78% 100%);
   color: #1e272e;
   font-family: "IBM Plex Mono", ui-monospace, "Cascadia Code", monospace;
-  font-size: 0.72rem;
+  font-size: var(--project-tab-size);
   font-weight: 500;
   letter-spacing: 0.12em;
   line-height: 1;
   text-decoration: none;
   text-transform: uppercase;
-  clip-path: polygon(0 0, 100% 0, calc(100% - 0.85rem) 100%, 0 100%);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 1.18em) 100%, 0 100%);
   transform-origin: top left;
   transition: transform 180ms ease, color 180ms ease;
 }
 
 .project-tab:hover {
   color: #269a80;
-  transform: translate(3px, 3px);
+  transform: translate(0.15em, 0.15em);
 }
 
 .project-tab:focus-visible {
   outline: 2px solid #269a80;
   outline-offset: 3px;
-}
-
-@media (max-width: 720px) {
-  .project-tab {
-    padding: 0.65rem 1.35rem 0.65rem 0.7rem;
-    font-size: 0.66rem;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

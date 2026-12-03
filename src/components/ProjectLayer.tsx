@@ -28,9 +28,9 @@ export function ProjectLayer({
         } as CSSProperties
       }
     >
-      <a id="project-portfolio-tab" className="project-tab" href="#/" aria-label="Back to portfolio">
+      <a id="project-portfolio-tab" className="project-tab" href="#/">
         <span aria-hidden="true">← </span>
-        Portfolio.
+        Back to Home
       </a>
       <div className="project-layer__body">{children}</div>
     </div>

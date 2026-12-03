@@ -4,7 +4,6 @@ export function ProjectContext() {
   return (
     <div className="project-context">
       <header>
-        <p className="kicker">Project</p>
         <h1>AffirmaJourney</h1>
         <p className="project-context__subtitle">Enterprise Sales Automation Platform</p>
         <p className="project-context__lede">
