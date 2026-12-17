@@ -37,7 +37,7 @@ export function describeSelection(selection: Selection | null): string {
     if (!state) {
       return '';
     }
-    return `${machine.title}, state ${state.label}. ${state.terminal ? 'Terminal.' : 'Non-terminal.'} ${state.purpose}`;
+    return `${machine.title}, ${state.label}. ${state.purpose}`;
   }
   const transition = getTransition(selection.lifecycle, selection.id);
   if (!transition) {

@@ -8,6 +8,8 @@ export type StateNodeData = {
   terminal: boolean;
   lifecycle: LifecycleMachine['id'];
   emphasis: Emphasis;
+  hover: 'self' | 'next' | null;
+  cue: boolean;
 };
 
 export type FlowEdgeData = {
@@ -79,12 +81,32 @@ function neighborhood(machine: LifecycleMachine, selection: Selection | null) {
   return { relatedNodes, relatedEdges };
 }
 
+const hoverOrange = '#f47735';
+
+function hoverTargets(machine: LifecycleMachine, hoverId: string | null, selection: Selection | null) {
+  const nodes = new Set<string>();
+  const edges = new Set<string>();
+  if (!hoverId || (selection && selection.lifecycle === machine.id)) {
+    return { nodes, edges };
+  }
+  for (const transition of machine.transitions) {
+    if (transition.source === hoverId) {
+      edges.add(transition.id);
+      nodes.add(transition.target);
+    }
+  }
+  return { nodes, edges };
+}
+
 export function buildFlow(
   machine: LifecycleMachine,
   selection: Selection | null,
   colors: FlowColors,
+  hoverId: string | null = null,
+  showCue = false,
 ): { nodes: Node[]; edges: Edge[] } {
   const { relatedNodes, relatedEdges } = neighborhood(machine, selection);
+  const hover = hoverTargets(machine, hoverId, selection);
 
   const nodes: Node[] = machine.states.map((state) => {
     const emphasis = emphasisOf('node', state.id, selection, machine.id, relatedNodes, relatedEdges);
@@ -94,6 +116,13 @@ export function buildFlow(
       terminal: state.terminal,
       lifecycle: machine.id,
       emphasis,
+      hover:
+        hoverId === state.id && (!selection || selection.lifecycle !== machine.id)
+          ? 'self'
+          : hover.nodes.has(state.id)
+            ? 'next'
+            : null,
+      cue: showCue && machine.id === 'sequence' && state.id === 'Running',
     };
     return {
       id: state.id,
@@ -157,7 +186,8 @@ export function buildFlow(
     );
     const source = machine.states.find((state) => state.id === transition.source);
     const target = machine.states.find((state) => state.id === transition.target);
-    const stroke = colors[strokeFor[emphasis]];
+    const hot = hover.edges.has(transition.id);
+    const stroke = hot ? hoverOrange : colors[strokeFor[emphasis]];
     const data: FlowEdgeData = { route: transition.route, emphasis };
     return {
       id: transition.id,
@@ -172,13 +202,13 @@ export function buildFlow(
       reconnectable: false,
       selected: emphasis === 'selected',
       interactionWidth: 16,
-      zIndex: emphasis === 'selected' ? 8 : emphasis === 'related' ? 4 : 1,
+      zIndex: emphasis === 'selected' ? 8 : hot ? 5 : emphasis === 'related' ? 4 : 1,
       ariaLabel: `${machine.title} transition, ${source?.label ?? transition.source} to ${target?.label ?? transition.target}. ${transition.trigger}`,
       ariaRole: 'button',
       data,
       style: {
         stroke,
-        strokeWidth: emphasis === 'selected' ? 2.25 : emphasis === 'related' ? 1.7 : 1.25,
+        strokeWidth: emphasis === 'selected' ? 2.25 : hot || emphasis === 'related' ? 1.8 : 1.25,
         opacity: emphasis === 'quiet' ? 0.4 : 1,
       },
       markerEnd: {

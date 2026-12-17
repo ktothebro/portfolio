@@ -1,32 +1,35 @@
 .project-layer {
   --project-surface: #101214;
-  --project-tab-size: min(4.32rem, max(2.7rem, 14.4vw), 7.6vw);
+  --project-tab-size: min(17px, max(0.7rem, calc(min(2.88rem, max(1.8rem, 9.6vw), 2.5vw) - 5px)));
   --project-tab-clearance: calc(var(--project-tab-size) * 3.6);
+  --project-peel: 400ms cubic-bezier(0.22, 0.61, 0.36, 1);
 
   position: fixed;
   inset: 0;
   z-index: 30;
-  overflow: auto;
-  overscroll-behavior: contain;
-  background: var(--project-surface);
   color: var(--project-ink, var(--color-ink, #f3f0e8));
   color-scheme: dark;
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
-  transition: clip-path 400ms cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 
 .project-layer[data-scheme='light'] {
   color-scheme: light;
 }
 
-.project-layer[data-phase='enter'],
-.project-layer[data-phase='leave'] {
-  clip-path: polygon(0 0, 0 0, 0 0, 0 0);
-}
-
 .project-layer__body {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
   min-height: 100%;
   padding-top: var(--project-tab-clearance);
+  background: var(--project-surface);
+  clip-path: polygon(200% 200%, 70% -100%, -100% 70%);
+  transition: clip-path var(--project-peel);
+}
+
+.project-layer[data-phase='enter'] .project-layer__body,
+.project-layer[data-phase='leave'] .project-layer__body {
+  clip-path: polygon(200% 200%, 300% -100%, -100% 300%);
 }
 
 .project-tab {
@@ -46,12 +49,20 @@
   line-height: 1;
   text-decoration: none;
   text-transform: uppercase;
+  white-space: nowrap;
   clip-path: polygon(0 0, 100% 0, calc(100% - 1.18em) 100%, 0 100%);
   transform-origin: top left;
-  transition: transform 180ms ease, color 180ms ease;
+  transition:
+    transform var(--project-peel),
+    color 180ms ease;
 }
 
-.project-tab:hover {
+.project-layer[data-phase='enter'] .project-tab,
+.project-layer[data-phase='leave'] .project-tab {
+  transform: scale(0);
+}
+
+.project-layer[data-phase='open'] .project-tab:hover {
   color: #269a80;
   transform: translate(0.15em, 0.15em);
 }
@@ -62,7 +73,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .project-layer,
+  .project-layer__body,
   .project-tab {
     transition: none;
   }

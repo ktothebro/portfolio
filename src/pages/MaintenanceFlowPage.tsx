@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   getScenario,
-  stages,
   urgencyLabel,
   type ScenarioId,
   type Urgency,
@@ -13,9 +12,17 @@ type Answers = {
   q2?: string;
 };
 
+type Phase = 'ask-first' | 'ask-second' | 'done';
+
+const statusCopy: Record<Phase, string> = {
+  'ask-first': 'Gathering information',
+  'ask-second': 'Assessing urgency',
+  done: 'Work order ready',
+};
+
 export function MaintenanceFlowPage() {
   const [scenarioId, setScenarioId] = useState<ScenarioId>('faucet');
-  const [stage, setStage] = useState(0);
+  const [phase, setPhase] = useState<Phase>('ask-first');
   const [answers, setAnswers] = useState<Answers>({});
 
   const scenario = getScenario(scenarioId);
@@ -29,15 +36,21 @@ export function MaintenanceFlowPage() {
     secondChoice?.because ?? firstChoice?.because ?? scenario.preliminaryBecause;
 
   const urgencyAnnouncement = useMemo(() => {
-    if (stage < 1) {
-      return '';
+    if (phase === 'ask-first') {
+      return `${scenario.label}. ${scenario.first.prompt}`;
     }
-    return `${scenario.label}. Urgency is ${urgencyLabel[urgency]}. ${urgencyBecause}`;
-  }, [firstChoice, scenario.label, stage, urgency, urgencyBecause]);
+    if (phase === 'ask-second' && followUp) {
+      return followUp.prompt;
+    }
+    if (phase === 'done' && outcome) {
+      return `${outcome.action} Urgency is ${urgencyLabel[urgency]}. ${urgencyBecause}`;
+    }
+    return '';
+  }, [followUp, outcome, phase, scenario.first.prompt, scenario.label, urgency, urgencyBecause]);
 
   useEffect(() => {
     const previous = document.title;
-    document.title = 'MaintenanceFlow — Behind the Request';
+    document.title = 'MaintenanceFlow — AI-Powered Property Maintenance Coordination';
     return () => {
       document.title = previous;
     };
@@ -45,62 +58,185 @@ export function MaintenanceFlowPage() {
 
   function chooseScenario(next: ScenarioId) {
     setScenarioId(next);
-    setStage(0);
+    setPhase('ask-first');
     setAnswers({});
   }
 
   function reset() {
-    setStage(0);
+    setPhase('ask-first');
     setAnswers({});
   }
 
   function chooseFirst(optionId: string) {
+    if (phase !== 'ask-first') {
+      return;
+    }
+    if (!scenario.first.options.some((option) => option.id === optionId)) {
+      return;
+    }
     setAnswers({ q1: optionId });
+    setPhase('ask-second');
   }
 
   function chooseSecond(optionId: string) {
-    setAnswers((current) => ({ q1: current.q1, q2: optionId }));
+    if (phase !== 'ask-second' || !followUp) {
+      return;
+    }
+    if (!followUp.options.some((option) => option.id === optionId)) {
+      return;
+    }
+    setAnswers((current) => (current.q2 ? current : { q1: current.q1, q2: optionId }));
+    setPhase('done');
   }
 
-  const continueDisabled =
-    (stage === 1 && !answers.q1) || (stage === 2 && !answers.q2) || stage === stages.length - 1;
+  function back() {
+    if (phase === 'done') {
+      setAnswers((current) => ({ q1: current.q1 }));
+      setPhase('ask-second');
+      return;
+    }
+    if (phase === 'ask-second') {
+      setAnswers({});
+      setPhase('ask-first');
+    }
+  }
 
   return (
     <div className="maintenance-flow">
+      <div className="mf-wrap">
       <header className="mf-intro">
-        <p className="mf-kicker">Applied AI</p>
         <h1>MaintenanceFlow</h1>
-        <p className="mf-subtitle">Property maintenance coordination</p>
-        <div className="mf-intro__grid">
-          <section aria-labelledby="mf-problem">
-            <h2 id="mf-problem">Problem</h2>
-            <p>
-              A maintenance request arrives as an unstructured resident message. A screenshot of
-              that message cannot show how urgency, history, and the next action are decided.
-            </p>
-          </section>
-          <section aria-labelledby="mf-solution">
-            <h2 id="mf-solution">Proposed solution</h2>
-            <p>
-              MaintenanceFlow turns the report into extracted facts, a short follow-up, an urgency
-              judgment, relevant property history, a recommended action, and a draft work order.
-            </p>
-          </section>
-          <section aria-labelledby="mf-focus">
-            <h2 id="mf-focus">Applied AI focus</h2>
-            <p>
-              The model structures the request and chooses the next question. The decision record
-              stays explicit: each answer updates the urgency and the recommended action.
-            </p>
-          </section>
-        </div>
+        <p className="mf-subtitle">AI-Powered Property Maintenance Coordination</p>
+        <p className="mf-role">Digital Business Strategy · Cornell University · Fall 2026</p>
+        <p className="mf-stack">Applied AI · Product Strategy · Workflow Design · Interactive Prototyping</p>
       </header>
+
+      <section className="mf-story" aria-labelledby="mf-problem">
+        <h2 id="mf-problem">The Problem</h2>
+        <div className="mf-copy">
+          <p>
+            <span className="mf-lead">Imagine waking up to a broken heater in the middle of winter.</span>
+            You submit a maintenance request, receive no immediate response, and have no idea when
+            someone will arrive.
+          </p>
+          <p>
+            Meanwhile, your property manager is dealing with incomplete maintenance reports, competing
+            requests, and vendor availability.
+          </p>
+          <p>Both sides are waiting for information the other needs.</p>
+        </div>
+      </section>
+      </div>
+
+      <section className="mf-band" aria-labelledby="mf-opportunity">
+        <div className="mf-wrap">
+        <h2 id="mf-opportunity">The Opportunity</h2>
+        <div className="mf-band__row">
+          <div>
+            <p className="mf-stat">3.3</p>
+            <p className="mf-stat-label">Maintenance requests per unit annually</p>
+          </div>
+          <div className="mf-copy">
+            <p>
+              A 2026 Hemlane analysis of over 193,000 maintenance requests found that properties
+              averaged 3.3 requests per unit in 2024.
+            </p>
+            <p>
+              For a property manager overseeing 100 units, that represents approximately{' '}
+              <strong>330 maintenance requests</strong> every year.
+            </p>
+            <p>
+              We identified property managers overseeing <strong>50–500 residential units</strong> as
+              our initial target market. These businesses experience recurring coordination challenges
+              but may lack the specialized maintenance infrastructure of larger operators.
+            </p>
+          </div>
+        </div>
+        </div>
+      </section>
+
+      <div className="mf-wrap">
+      <section className="mf-story" aria-labelledby="mf-solution">
+        <h2 id="mf-solution">Our Solution</h2>
+        <div className="mf-copy">
+          <p>
+            MaintenanceFlow transforms unstructured resident reports into actionable work orders. It
+            gathers missing information, assesses urgency, retrieves property history, and recommends
+            next steps.
+          </p>
+          <p>
+            Consider a resident reporting a broken heater for the third time that winter. Each
+            individual repair might appear routine, but together they reveal a recurring problem.
+          </p>
+          <p>
+            We designed MaintenanceFlow to preserve property-specific maintenance histories, helping
+            managers recognize patterns and evaluate whether another repair makes financial sense.
+          </p>
+          <p>
+            We also identified opportunities to integrate with existing platforms such as Buildium and
+            AppFolio, allowing property managers to retain their existing workflows.
+          </p>
+        </div>
+      </section>
+
+      <section className="mf-story" aria-labelledby="mf-case">
+        <h2 id="mf-case">The Business Case</h2>
+        <p className="mf-question">Is automation enough to justify adoption?</p>
+        <div className="mf-compare">
+          <div>
+            <p className="mf-stat">$1.50</p>
+            <p className="mf-stat-label">Proposed monthly subscription per unit</p>
+          </div>
+          <div>
+            <p className="mf-stat mf-stat--sienna">$1.49</p>
+            <p className="mf-stat-label">Estimated monthly administrative savings per unit</p>
+          </div>
+        </div>
+        <p>
+          Our financial analysis challenged an early assumption. Administrative time savings alone
+          would barely cover the proposed subscription price.
+        </p>
+        <p>
+          To justify adoption, MaintenanceFlow would also need to reduce unnecessary vendor visits,
+          improve documentation, and identify recurring maintenance problems earlier.
+        </p>
+      </section>
+
+      <section className="mf-story" aria-labelledby="mf-contribution">
+        <h2 id="mf-contribution">My Contribution</h2>
+        <div className="mf-copy">
+          <p>
+            I contributed to the product strategy, market analysis, and development of
+            MaintenanceFlow&apos;s value proposition.
+          </p>
+          <p>
+            I also developed an interactive simulation demonstrating how AI could interpret
+            maintenance requests, gather missing information, and support maintenance decisions.
+          </p>
+        </div>
+      </section>
+
+      <section className="mf-story" aria-labelledby="mf-ai">
+        <h2 id="mf-ai">The AI Challenge</h2>
+        <p className="mf-question mf-question--lead">
+          How does an AI system distinguish a routine maintenance request from an emergency?
+        </p>
+        <p>A dripping faucet and a burst pipe might both begin with the same message.</p>
+        <blockquote className="mf-quote">
+          <p>There&apos;s water leaking in my apartment.</p>
+        </blockquote>
+        <p>The difference lies in the information gathered next.</p>
+        <p>
+          Our proposed system uses targeted follow-up questions and property history to recommend an
+          appropriate response. Property managers retain responsibility for consequential decisions,
+          including emergency classifications, vendor assignments, and repair approvals.
+        </p>
+      </section>
 
       <section className="mf-artifact" aria-labelledby="mf-artifact-title">
         <div className="mf-artifact__head">
           <div>
-            <p className="mf-kicker">Interactive simulation</p>
-            <h2 id="mf-artifact-title">Behind the Request — AI Decision Pipeline</h2>
+            <h2 id="mf-artifact-title">Behind the Request</h2>
           </div>
           <button type="button" className="mf-text-button" onClick={reset}>
             Reset
@@ -124,226 +260,182 @@ export function MaintenanceFlowPage() {
           ))}
         </div>
 
-        <ol className="mf-progress" aria-label="Pipeline progress">
-          {stages.map((item, index) => (
-            <li key={item.id} aria-current={index === stage ? 'step' : undefined}>
-              <span>{index + 1}</span>
-              {item.label}
-            </li>
-          ))}
-        </ol>
-
         <p className="mf-live" aria-live="polite">
           {urgencyAnnouncement}
         </p>
 
         <div className="mf-board">
-          <section className="mf-panel" aria-labelledby="mf-conversation">
+          <section className="mf-panel mf-conversation" aria-labelledby="mf-conversation">
             <h3 id="mf-conversation">Conversation</h3>
             <ol className="mf-transcript">
-              <li>
+              <li data-speaker="resident">
                 <span>Resident</span>
                 <p>{scenario.report}</p>
               </li>
-              {stage >= 1 ? (
-                <li>
-                  <span>Pipeline</span>
-                  <p>I extracted the issue, location, and what the report says about spread.</p>
-                  <p>{scenario.first.prompt}</p>
-                </li>
-              ) : null}
+              <li data-speaker="flow">
+                <span>MaintenanceFlow</span>
+                <p>I extracted the issue, location, and what the report says about spread.</p>
+                <p id={phase === 'ask-first' ? 'mf-active-question' : undefined}>{scenario.first.prompt}</p>
+              </li>
               {firstChoice ? (
-                <li>
+                <li data-speaker="resident">
                   <span>Resident</span>
                   <p>{firstChoice.label}</p>
                 </li>
               ) : null}
-              {stage >= 2 && followUp ? (
-                <li>
-                  <span>Pipeline</span>
-                  <p>{followUp.prompt}</p>
+              {phase !== 'ask-first' && followUp ? (
+                <li data-speaker="flow">
+                  <span>MaintenanceFlow</span>
+                  <p id={phase === 'ask-second' ? 'mf-active-question' : undefined}>{followUp.prompt}</p>
                 </li>
               ) : null}
               {secondChoice ? (
-                <li>
+                <li data-speaker="resident">
                   <span>Resident</span>
                   <p>{secondChoice.label}</p>
                 </li>
               ) : null}
-              {stage >= 3 ? (
-                <li>
-                  <span>Pipeline</span>
+              {phase === 'done' ? (
+                <li data-speaker="flow">
+                  <span>MaintenanceFlow</span>
                   <p>Checking prior work at this location before recommending an action.</p>
                 </li>
               ) : null}
-              {stage >= 4 && outcome ? (
-                <li>
-                  <span>Pipeline</span>
-                  <p>{outcome.action}</p>
-                </li>
-              ) : null}
-              {stage >= 5 && outcome ? (
-                <li>
-                  <span>Pipeline</span>
-                  <p>Draft work order assembled from the report, answers, and history.</p>
-                </li>
-              ) : null}
             </ol>
-            {stage === 1 ? (
-              <fieldset>
-                <legend>{scenario.first.prompt}</legend>
+            {phase === 'ask-first' ? (
+              <div className="mf-answers" role="group" aria-labelledby="mf-active-question">
                 {scenario.first.options.map((option) => (
-                  <label key={option.id}>
-                    <input
-                      type="radio"
-                      name={`${scenario.id}-q1`}
-                      checked={answers.q1 === option.id}
-                      onChange={() => chooseFirst(option.id)}
-                    />
+                  <button key={option.id} type="button" className="mf-answer" onClick={() => chooseFirst(option.id)}>
                     {option.label}
-                  </label>
+                  </button>
                 ))}
-              </fieldset>
+              </div>
             ) : null}
-            {stage === 2 && followUp ? (
-              <fieldset>
-                <legend>{followUp.prompt}</legend>
+            {phase === 'ask-second' && followUp ? (
+              <div className="mf-answers" role="group" aria-labelledby="mf-active-question">
                 {followUp.options.map((option) => (
-                  <label key={option.id}>
-                    <input
-                      type="radio"
-                      name={`${scenario.id}-q2`}
-                      checked={answers.q2 === option.id}
-                      onChange={() => chooseSecond(option.id)}
-                    />
+                  <button key={option.id} type="button" className="mf-answer" onClick={() => chooseSecond(option.id)}>
                     {option.label}
-                  </label>
+                  </button>
                 ))}
-              </fieldset>
+              </div>
+            ) : null}
+            {phase === 'done' && outcome ? (
+              <>
+                <div className="mf-result">
+                  <h3 id="mf-action">Recommended next action</h3>
+                  <p className="mf-action">{outcome.action}</p>
+                  <p>{outcome.rationale}</p>
+                </div>
+                <div className="mf-result mf-result--order">
+                  <h3 id="mf-order">Draft work order</h3>
+                  <dl className="mf-order">
+                    <div>
+                      <dt>Priority</dt>
+                      <dd className={`mf-urgency mf-urgency--${urgency}`}>{urgencyLabel[urgency]}</dd>
+                    </div>
+                    <div>
+                      <dt>Trade</dt>
+                      <dd>{outcome.order.trade}</dd>
+                    </div>
+                    <div>
+                      <dt>Location</dt>
+                      <dd>{outcome.order.location}</dd>
+                    </div>
+                    <div>
+                      <dt>Summary</dt>
+                      <dd>{outcome.order.summary}</dd>
+                    </div>
+                    <div>
+                      <dt>Resident guidance</dt>
+                      <dd>{outcome.order.guidance}</dd>
+                    </div>
+                    <div>
+                      <dt>History used</dt>
+                      <dd>{scenario.history.map((item) => item.note).join(' ')}</dd>
+                    </div>
+                  </dl>
+                </div>
+              </>
             ) : null}
           </section>
 
           <div className="mf-side">
+            <p className="mf-status">
+              <span className="mf-status__dot" aria-hidden="true" />
+              {statusCopy[phase]}
+            </p>
             <section className="mf-panel" aria-labelledby="mf-extracted">
               <h3 id="mf-extracted">Extracted information</h3>
-              {stage < 1 ? (
-                <p className="mf-empty">Available after the report is read.</p>
-              ) : (
-                <dl>
-                  {scenario.extracted.map((fact) => (
-                    <div key={fact.label}>
-                      <dt>{fact.label}</dt>
-                      <dd>{fact.value}</dd>
-                    </div>
-                  ))}
-                  {firstChoice ? (
-                    <div>
-                      <dt>Follow-up</dt>
-                      <dd>{firstChoice.label}</dd>
-                    </div>
-                  ) : null}
-                  {secondChoice ? (
-                    <div>
-                      <dt>Second answer</dt>
-                      <dd>{secondChoice.label}</dd>
-                    </div>
-                  ) : null}
-                  {stage >= 1 ? (
-                    <div>
-                      <dt>Urgency</dt>
-                      <dd>
-                        <strong className={`mf-urgency mf-urgency--${urgency}`}>
-                          {urgencyLabel[urgency]}
-                        </strong>
-                        {urgencyBecause}
-                      </dd>
-                    </div>
-                  ) : null}
-                </dl>
-              )}
-            </section>
-
-            <section className="mf-panel" aria-labelledby="mf-pipeline">
-              <h3 id="mf-pipeline">Decision pipeline</h3>
-              <ol className="mf-pipeline">
-                {stages.map((item, index) => (
-                  <li key={item.id} data-state={index < stage ? 'done' : index === stage ? 'now' : 'ahead'}>
-                    <span>{item.label}</span>
-                    {index === 2 && stage >= 1 ? <small>{urgencyLabel[urgency]}</small> : null}
-                    {index === 4 && stage >= 4 && outcome ? <small>{outcome.action}</small> : null}
-                  </li>
+              <dl className="mf-facts">
+                {scenario.extracted.map((fact) => (
+                  <div key={fact.label}>
+                    <dt>{fact.label}</dt>
+                    <dd>{fact.value}</dd>
+                  </div>
                 ))}
-              </ol>
+                {firstChoice ? (
+                  <div>
+                    <dt>Follow-up</dt>
+                    <dd>{firstChoice.label}</dd>
+                  </div>
+                ) : null}
+                {secondChoice ? (
+                  <div>
+                    <dt>Second answer</dt>
+                    <dd>{secondChoice.label}</dd>
+                  </div>
+                ) : null}
+                <div>
+                  <dt>Urgency</dt>
+                  <dd>
+                    <strong className={`mf-urgency mf-urgency--${urgency}`}>{urgencyLabel[urgency]}</strong>
+                    <span className="mf-because">{urgencyBecause}</span>
+                  </dd>
+                </div>
+                {phase === 'done' ? (
+                  <div>
+                    <dt>Property history</dt>
+                    <dd>
+                      {scenario.history.map((item) => (
+                        <span key={item.when} className="mf-history">
+                          <strong>{item.when}.</strong> {item.note}
+                        </span>
+                      ))}
+                    </dd>
+                  </div>
+                ) : null}
+              </dl>
             </section>
           </div>
         </div>
 
-        {stage >= 3 ? (
-          <section className="mf-panel mf-span" aria-labelledby="mf-history">
-            <h3 id="mf-history">Property history</h3>
-            <ul>
-              {scenario.history.map((item) => (
-                <li key={item.when}>
-                  <strong>{item.when}.</strong> {item.note}
-                </li>
-              ))}
-            </ul>
-          </section>
-        ) : null}
-
-        {stage >= 4 && outcome ? (
-          <section className="mf-panel mf-span" aria-labelledby="mf-action">
-            <h3 id="mf-action">Recommended next action</h3>
-            <p className="mf-action">{outcome.action}</p>
-            <p>{outcome.rationale}</p>
-          </section>
-        ) : null}
-
-        {stage >= 5 && outcome ? (
-          <section className="mf-panel mf-span" aria-labelledby="mf-order">
-            <h3 id="mf-order">Structured work order</h3>
-            <dl className="mf-order">
-              <div>
-                <dt>Priority</dt>
-                <dd>{urgencyLabel[urgency]}</dd>
-              </div>
-              <div>
-                <dt>Trade</dt>
-                <dd>{outcome.order.trade}</dd>
-              </div>
-              <div>
-                <dt>Location</dt>
-                <dd>{outcome.order.location}</dd>
-              </div>
-              <div>
-                <dt>Summary</dt>
-                <dd>{outcome.order.summary}</dd>
-              </div>
-              <div>
-                <dt>Resident guidance</dt>
-                <dd>{outcome.order.guidance}</dd>
-              </div>
-              <div>
-                <dt>History used</dt>
-                <dd>{scenario.history.map((item) => item.note).join(' ')}</dd>
-              </div>
-            </dl>
-          </section>
-        ) : null}
-
         <div className="mf-controls">
-          <button type="button" onClick={() => setStage((current) => Math.max(0, current - 1))} disabled={stage === 0}>
+          <button type="button" onClick={back} disabled={phase === 'ask-first'}>
             Back
-          </button>
-          <button
-            type="button"
-            onClick={() => setStage((current) => Math.min(stages.length - 1, current + 1))}
-            disabled={continueDisabled}
-          >
-            Continue
           </button>
         </div>
       </section>
+
+      <section className="mf-story" aria-labelledby="mf-learned">
+        <h2 id="mf-learned">What I Learned</h2>
+        <div className="mf-copy">
+          <p>
+            Developing MaintenanceFlow challenged my assumption that automating a repetitive process
+            inherently creates a compelling product.
+          </p>
+          <p>
+            Our financial analysis shifted my attention toward the broader value of the system,
+            including identifying recurring failures, preserving property knowledge, and improving
+            maintenance decisions.
+          </p>
+        </div>
+        <p className="mf-close">
+          I learned to evaluate AI features through the operational and financial outcomes they
+          could deliver to customers.
+        </p>
+      </section>
+      </div>
     </div>
   );
 }

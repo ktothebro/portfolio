@@ -5,10 +5,9 @@ import { selectionsEqual } from '../affirm/selection';
 import { sequenceMachine } from '../affirm/sequenceMachine';
 import { stepMachine } from '../affirm/stepMachine';
 import type { LifecycleMachine, Selection } from '../affirm/types';
-import { EditorialIntro } from '../components/EditorialIntro';
 import { ProjectContext } from '../components/ProjectContext';
 import { StateDiagram } from '../components/StateDiagram';
-import { StateInspector } from '../components/StateInspector';
+import { StatePopover } from '../components/StatePopover';
 
 const desktopQuery = '(min-width: 1100px)';
 
@@ -29,65 +28,49 @@ function DiagramPanel({
   machine,
   selection,
   onSelect,
-  replaced,
+  showCue,
 }: {
   machine: LifecycleMachine;
   selection: Selection | null;
   onSelect: (selection: Selection | null) => void;
-  replaced: boolean;
+  showCue: boolean;
 }) {
   return (
     <section
       className="panel"
-      data-replaced={replaced ? 'true' : 'false'}
-      aria-labelledby={replaced ? 'inspector-heading' : `${machine.id}-heading`}
+      data-quiet={selection !== null && selection.lifecycle !== machine.id ? 'true' : 'false'}
+      aria-labelledby={`${machine.id}-heading`}
     >
-      <div className="panel__bar" aria-hidden={replaced ? true : undefined}>
-        <div>
-          <p className="kicker">{machine.kicker}</p>
-          <h2 id={`${machine.id}-heading`}>{machine.title}</h2>
-        </div>
-        <p className="panel__count">
-          {machine.states.length} states
-          <span aria-hidden="true"> · </span>
-          {machine.transitions.length} transitions
-        </p>
-      </div>
-      <p className="panel__summary" aria-hidden={replaced ? true : undefined}>
-        {machine.summary}
-      </p>
+      <h2 id={`${machine.id}-heading`} className="panel__title">
+        {machine.title}
+      </h2>
       <div className="panel__stage">
-        <div className="panel__diagram" inert={replaced ? true : undefined}>
-          <StateDiagram machine={machine} selection={selection} onSelect={onSelect} />
-        </div>
-        {replaced && selection ? (
-          <div className="panel__detail">
-            <StateInspector selection={selection} onSelect={onSelect} />
-          </div>
-        ) : null}
+        <StateDiagram machine={machine} selection={selection} onSelect={onSelect} showCue={showCue} />
       </div>
-      <p className="panel__hint">
-        {replaced
-          ? 'Close the details to show this diagram again. Its zoom and pan stay as you left them.'
-          : 'Tab to a state or transition, then press Enter. Drag to pan. Escape or Close restores both diagrams.'}
-      </p>
     </section>
   );
 }
 
 export function AffirmaJourneyPage() {
   const [selection, setSelection] = useState<Selection | null>(null);
+  const [guideVisible, setGuideVisible] = useState(true);
   const [announcement, setAnnouncement] = useState('');
   const selectionRef = useRef<Selection | null>(null);
   const desktop = useDesktopLayout();
 
   const onSelect = useCallback((next: Selection | null) => {
-    if (selectionsEqual(selectionRef.current, next)) {
+    const current = selectionRef.current;
+    const cleared = next !== null && selectionsEqual(current, next);
+    const resolved = cleared ? null : next;
+    if (selectionsEqual(current, resolved)) {
       return;
     }
-    selectionRef.current = next;
-    setSelection(next);
-    setAnnouncement(describeSelection(next));
+    if (next?.kind === 'node') {
+      setGuideVisible(false);
+    }
+    selectionRef.current = resolved;
+    setSelection(resolved);
+    setAnnouncement(describeSelection(resolved));
   }, []);
 
   useEffect(() => {
@@ -104,8 +87,25 @@ export function AffirmaJourneyPage() {
         onSelect(null);
       }
     };
+    const onPointerDown = (event: PointerEvent) => {
+      if (!selectionRef.current) {
+        return;
+      }
+      const target = event.target;
+      if (!(target instanceof Element)) {
+        return;
+      }
+      if (target.closest('.state-popover, .react-flow__node, .react-flow__edge')) {
+        return;
+      }
+      onSelect(null);
+    };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    document.addEventListener('pointerdown', onPointerDown);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.removeEventListener('pointerdown', onPointerDown);
+    };
   }, [onSelect]);
 
   return (
@@ -115,7 +115,6 @@ export function AffirmaJourneyPage() {
       </p>
       <main className="page">
         <ProjectContext />
-        <EditorialIntro />
         <div className="diagrams">
           {[sequenceMachine, stepMachine].map((machine) => (
             <DiagramPanel
@@ -123,16 +122,11 @@ export function AffirmaJourneyPage() {
               machine={machine}
               selection={selection}
               onSelect={onSelect}
-              replaced={desktop && selection !== null && selection.lifecycle !== machine.id}
+              showCue={guideVisible && machine.id === 'sequence'}
             />
           ))}
         </div>
-        {!desktop && selection ? (
-          <>
-            <button type="button" className="inspector-backdrop" aria-label="Close details" onClick={() => onSelect(null)} />
-            <StateInspector selection={selection} onSelect={onSelect} presentation="sheet" />
-          </>
-        ) : null}
+        {selection ? <StatePopover selection={selection} onClose={() => onSelect(null)} sheet={!desktop} /> : null}
       </main>
     </>
   );

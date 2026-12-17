@@ -54,7 +54,8 @@ body.route-home {
 }
 
 .home-mast__nav a:hover,
-.spread__next:hover {
+.spread__next:hover,
+.spread__links a:hover {
   color: var(--teal);
 }
 
@@ -163,15 +164,6 @@ body.route-home {
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-}
-
-.spread__pending {
-  margin-left: 0.35rem;
-  color: var(--ink-soft);
-  font-family: "IBM Plex Mono", ui-monospace, "Cascadia Code", monospace;
-  font-size: 0.66rem;
-  font-weight: 500;
-  letter-spacing: 0.12em;
 }
 
 .work {

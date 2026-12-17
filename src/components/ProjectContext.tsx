@@ -6,42 +6,45 @@ export function ProjectContext() {
       <header>
         <h1>AffirmaJourney</h1>
         <p className="project-context__subtitle">Enterprise Sales Automation Platform</p>
-        <p className="project-context__lede">
-          An internal platform designed to replace third-party sales sequencing software and
-          automate multistep outreach workflows.
-        </p>
-        <dl className="project-context__facts">
-          <div>
-            <dt>Role</dt>
-            <dd>Applied AI Engineering Intern · Affirma · Summer 2026</dd>
-          </div>
-          <div>
-            <dt>Focus</dt>
-            <dd>Backend Systems · Workflow Orchestration</dd>
-          </div>
-        </dl>
+        <p className="project-context__role">Applied AI Engineering Intern · Affirma · Summer 2026</p>
+        <p className="project-context__stack">ASP.NET Core · SQL Server · Azure · Microsoft Entra ID</p>
       </header>
-      <section aria-labelledby="narrative-heading">
-        <h2 id="narrative-heading">Engineering narrative</h2>
-        <div className="project-context__narrative">
-          <article>
-            <h3>The Challenge</h3>
-            <p>Replacing third-party sales sequencing software with an internal solution.</p>
-          </article>
-          <article>
-            <h3>My Contributions</h3>
-            <p>Backend workflow orchestration, scheduling, and sequence execution management.</p>
-          </article>
-          <article>
-            <h3>Engineering Decisions</h3>
-            <p>
-              Explicit state transitions, execution controls, and reliable coordination between
-              sequences and their individual steps.
-            </p>
-          </article>
-        </div>
-        <p className="project-context__bridge">
-          Those decisions are visible in the sequence and step lifecycles below.
+      <section className="project-context__impact" aria-labelledby="aj-impact">
+        <p id="aj-impact" className="project-context__stat">
+          $50K+
+        </p>
+        <p className="project-context__stat-label">Annual licensing savings across my internship projects</p>
+        <p>
+          AffirmaJourney contributed to these savings by replacing third-party sales automation
+          software with an internally developed platform.
+        </p>
+      </section>
+      <section aria-labelledby="aj-challenge">
+        <h2 id="aj-challenge">The Challenge</h2>
+        <p>
+          Affirma relied on third-party software to automate sales outreach. Replacing it required
+          building an internal platform capable of coordinating scheduled actions while responding
+          reliably to changing conditions.
+        </p>
+      </section>
+      <section aria-labelledby="aj-contribution">
+        <h2 id="aj-contribution">My Contribution</h2>
+        <p>I designed and developed:</p>
+        <ul className="project-context__points">
+          <li>The scheduling engine</li>
+          <li>The execution controls</li>
+          <li>The backend architecture that coordinates automated outreach sequences and individual tasks</li>
+        </ul>
+      </section>
+      <section aria-labelledby="aj-problem">
+        <h2 id="aj-problem">The Engineering Problem</h2>
+        <p className="project-context__question">
+          What happens when a prospect responds halfway through an automated sales sequence?
+        </p>
+        <p>
+          Every remaining follow-up must be cancelled without disrupting unrelated workflows. I
+          modeled sequences and individual steps as interconnected state machines to manage these
+          decisions explicitly.
         </p>
       </section>
     </div>

@@ -12,6 +12,7 @@ export function HomePage() {
         <nav className="home-mast__nav" aria-label="Primary">
           <a href="#work">Selected Work</a>
           <a href="#/affirmajourney">AffirmaJourney</a>
+          <a href="#/maintenanceflow">MaintenanceFlow</a>
         </nav>
       </header>
 
@@ -24,8 +25,8 @@ export function HomePage() {
             </span>
           </h1>
           <p className="spread__intro">
-            I'm a Cornell computer science student building reliable backend systems, applied AI
-            solutions, and software that solves real-world problems.
+            I'm a Cornell computer science student building backend systems and applied AI
+            products that automate complex workflows and solve real-world business problems.
           </p>
           <div className="spread__aside">
             <p className="spread__role">Software Engineer.</p>
@@ -42,22 +43,22 @@ export function HomePage() {
           <nav className="spread__links" aria-label="Professional links">
             <ul>
               <li>
-                <span>
-                  Résumé <span className="spread__pending">Not set</span>
-                </span>
+                <a href={`${import.meta.env.BASE_URL}Kai-Brown-Resume.pdf`} target="_blank" rel="noopener noreferrer">
+                  Résumé
+                  <span aria-hidden="true"> ↗</span>
+                </a>
               </li>
               <li>
                 <a href="https://www.linkedin.com/in/kai-r-brown/" target="_blank" rel="noopener noreferrer">
                   LinkedIn
+                  <span aria-hidden="true"> ↗</span>
                 </a>
               </li>
               <li>
-                <span>
-                  GitHub <span className="spread__pending">Not set</span>
-                </span>
-              </li>
-              <li>
-                <a href="mailto:ktothebro@gmail.com">Contact Me</a>
+                <a href="mailto:ktothebro@gmail.com">
+                  Contact Me
+                  <span aria-hidden="true"> ↗</span>
+                </a>
               </li>
             </ul>
           </nav>
@@ -70,11 +71,11 @@ export function HomePage() {
             </header>
             <div className="work__layout">
               <a className="preview preview--affirm" href="#/affirmajourney">
-                <p className="preview__kicker">01 / Backend systems</p>
+                <p className="preview__kicker">Backend systems</p>
                 <h3 id="affirm-heading">AffirmaJourney</h3>
                 <p className="preview__summary">
-                  Backend systems design and workflow orchestration. A sequence and its steps move
-                  through explicit states.
+                  I built an enterprise sales automation platform that replaced third-party sequencing
+                  software and automated multistep outreach workflows.
                 </p>
                 <div className="preview__evidence">
                   <div className="flow" aria-hidden="true">
@@ -89,15 +90,15 @@ export function HomePage() {
                     <span className="flow__chip">Finished</span>
                   </div>
                 </div>
-                <span className="preview__open">View the state flow</span>
+                <span className="preview__open">Explore project</span>
               </a>
 
               <a className="preview preview--maint" href="#/maintenanceflow">
-                <p className="preview__kicker">02 / Applied AI</p>
+                <p className="preview__kicker">Applied AI</p>
                 <h3 id="maint-heading">MaintenanceFlow</h3>
                 <p className="preview__summary">
-                  AI-powered property maintenance coordination. A report becomes a tracked next
-                  action.
+                  An AI-powered maintenance coordination platform that transforms resident reports into
+                  structured, prioritized work orders.
                 </p>
                 <div className="preview__evidence">
                   <div className="chat">
@@ -111,7 +112,7 @@ export function HomePage() {
                     </p>
                   </div>
                 </div>
-                <span className="preview__open">Open the simulation</span>
+                <span className="preview__open">Explore project</span>
               </a>
             </div>
           </div>

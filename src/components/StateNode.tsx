@@ -28,7 +28,15 @@ const handles: ReadonlyArray<{
 export function StateNode({ data }: NodeProps<Node<StateNodeData, 'state'>>) {
   return (
     <div
-      className={`state-node state-node--${data.emphasis}`}
+      className={[
+        'state-node',
+        `state-node--${data.emphasis}`,
+        data.hover === 'self' ? 'state-node--hot' : '',
+        data.hover === 'next' ? 'state-node--next' : '',
+        data.cue ? 'state-node--cue' : '',
+      ]
+        .filter(Boolean)
+        .join(' ')}
       data-tone={data.tone}
       data-terminal={data.terminal ? 'true' : 'false'}
     >
@@ -43,10 +51,6 @@ export function StateNode({ data }: NodeProps<Node<StateNodeData, 'state'>>) {
           style={handle.style}
         />
       ))}
-      <span className="state-node__meta">
-        <span>{data.terminal ? 'Terminal' : 'Non-terminal'}</span>
-        <span className="state-node__mark" aria-hidden="true" />
-      </span>
       <span className="state-node__label">{data.label}</span>
     </div>
   );
