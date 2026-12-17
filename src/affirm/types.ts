@@ -59,6 +59,7 @@ export type Selection =
   | { readonly kind: 'node'; readonly lifecycle: LifecycleId; readonly id: string }
   | { readonly kind: 'edge'; readonly lifecycle: LifecycleId; readonly id: string };
 
-export const NODE_W = 136;
-export const NODE_H = 68;
-export const COL1 = 184;
+export const NODE_W = 132;
+export const NODE_H = 52;
+export const COL1 = 156;
+export const ROW = 92;

@@ -22,7 +22,7 @@ function overlapArea(a: DOMRect, box: { top: number; left: number; width: number
   return width * height;
 }
 
-function placeBeside(anchor: DOMRect, height: number, obstacles: DOMRect[]) {
+function placeBeside(anchor: DOMRect, height: number, obstacles: DOMRect[], topLimit: number) {
   const width = Math.min(POPOVER_WIDTH, window.innerWidth - VIEWPORT_GAP * 2);
   const maxLeft = window.innerWidth - width - VIEWPORT_GAP;
   const maxTop = window.innerHeight - height - VIEWPORT_GAP;
@@ -32,10 +32,10 @@ function placeBeside(anchor: DOMRect, height: number, obstacles: DOMRect[]) {
     { top: anchor.bottom + VIEWPORT_GAP, left: anchor.left },
     { top: anchor.top - height - VIEWPORT_GAP, left: anchor.left },
   ];
-  let best = { top: TOP_LIMIT, left: VIEWPORT_GAP, width, score: Number.POSITIVE_INFINITY };
+  let best = { top: topLimit, left: VIEWPORT_GAP, width, score: Number.POSITIVE_INFINITY };
   for (const candidate of raw) {
     const box = {
-      top: clamp(candidate.top, TOP_LIMIT, Math.max(TOP_LIMIT, maxTop)),
+      top: clamp(candidate.top, topLimit, Math.max(topLimit, maxTop)),
       left: clamp(candidate.left, VIEWPORT_GAP, Math.max(VIEWPORT_GAP, maxLeft)),
       width,
       height,
@@ -151,6 +151,8 @@ export function StatePopover({
       if (!anchor || !popover || !frame) {
         return;
       }
+      const tab = document.querySelector('.project-tab');
+      const topLimit = Math.max(TOP_LIMIT, (tab?.getBoundingClientRect().bottom ?? 0) + 8);
       const keep = new Set(relevantStateIds(selection));
       const obstacles = [...frame.querySelectorAll<HTMLElement>('.react-flow__node, .react-flow__edge')].flatMap((element) => {
         const id = element.getAttribute('data-id');
@@ -159,7 +161,7 @@ export function StatePopover({
         }
         return [element.getBoundingClientRect()];
       });
-      setPosition(placeBeside(anchor.getBoundingClientRect(), popover.offsetHeight, obstacles));
+      setPosition(placeBeside(anchor.getBoundingClientRect(), popover.offsetHeight, obstacles, topLimit));
     };
     place();
     const late = window.setTimeout(place, 240);

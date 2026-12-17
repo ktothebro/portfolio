@@ -60,22 +60,28 @@ function ViewportSync({ container }: { container: RefObject<HTMLDivElement | nul
     }
     let frame = 0;
     let lastWidth = element.clientWidth;
+    let lastHeight = element.clientHeight;
     const fit = (animate: boolean) => {
       void fitView({
         nodes: getNodes().filter((node) => node.type === 'state'),
-        padding: 0.14,
+        padding: 0.12,
         duration: !animate || reduced ? 0 : 180,
-        maxZoom: 1.55,
-        minZoom: 0.55,
+        maxZoom: 1.12,
+        minZoom: 0.5,
       });
     };
     frame = requestAnimationFrame(() => fit(false));
     const observer = new ResizeObserver(() => {
       const width = element.clientWidth;
-      if (width < 48 || Math.abs(width - lastWidth) < 48) {
+      const height = element.clientHeight;
+      if (width < 48 || height < 48) {
+        return;
+      }
+      if (Math.abs(width - lastWidth) < 24 && Math.abs(height - lastHeight) < 24) {
         return;
       }
       lastWidth = width;
+      lastHeight = height;
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => fit(true));
     });
@@ -217,6 +223,7 @@ function DiagramCanvas({
       zoomOnPinch
       zoomOnDoubleClick={false}
       panOnScroll={false}
+      preventScrolling={false}
       panOnDrag
       autoPanOnNodeFocus
       onPaneClick={() => onSelect(null)}

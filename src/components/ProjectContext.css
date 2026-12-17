@@ -48,7 +48,11 @@
 }
 
 .project-context section {
-  margin-top: clamp(4.7rem, 7vw, 7.05rem);
+  margin-top: clamp(2.82rem, 4.2vw, 4.23rem);
+}
+
+.project-context__impact {
+  margin-top: clamp(2.1rem, 3.2vw, 3.2rem);
 }
 
 .project-context h2 {
@@ -78,7 +82,7 @@
 }
 
 .project-context .project-context__stat-label {
-  margin-top: 0.85rem;
+  margin-top: 0.5rem;
   max-width: 18em;
   color: var(--aj-text);
   font-size: clamp(1.35rem, 2vw, 1.65rem);

@@ -9,7 +9,7 @@ import { ProjectContext } from '../components/ProjectContext';
 import { StateDiagram } from '../components/StateDiagram';
 import { StatePopover } from '../components/StatePopover';
 
-const desktopQuery = '(min-width: 1100px)';
+const desktopQuery = '(min-width: 960px)';
 
 function useDesktopLayout() {
   const [desktop, setDesktop] = useState(() => window.matchMedia(desktopQuery).matches);

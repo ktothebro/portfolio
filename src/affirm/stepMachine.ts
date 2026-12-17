@@ -1,6 +1,9 @@
 import { retryNote } from './crossLifecycle';
 import type { LifecycleMachine } from './types';
-import { COL1 } from './types';
+import { COL1, NODE_H, NODE_W, ROW } from './types';
+
+const mid = NODE_H / 2;
+const between = (row: number) => row * ROW + NODE_H + (ROW - NODE_H) / 2;
 
 export const stepMachine = {
   id: 'step',
@@ -32,7 +35,7 @@ export const stepMachine = {
         'Ready is the branch point. In progress, pause, skip, and cancel are all direct transitions. A paused step returns here before it can start.',
       terminalBehavior: null,
       effects: ['client-response', 'sequence-cancellation'],
-      position: { x: 0, y: 132 },
+      position: { x: 0, y: ROW },
     },
     {
       id: 'Paused',
@@ -45,7 +48,7 @@ export const stepMachine = {
         'A paused step can return to Ready or be cancelled. It does not jump directly to In progress.',
       terminalBehavior: null,
       effects: ['client-response', 'sequence-cancellation'],
-      position: { x: COL1, y: 132 },
+      position: { x: COL1, y: ROW },
     },
     {
       id: 'InProgress',
@@ -57,7 +60,7 @@ export const stepMachine = {
       considerations: retryNote,
       terminalBehavior: null,
       effects: ['client-response', 'sequence-cancellation'],
-      position: { x: 0, y: 264 },
+      position: { x: 0, y: ROW * 2 },
     },
     {
       id: 'Completed',
@@ -70,7 +73,7 @@ export const stepMachine = {
         'A completed step is already terminal. A later sequence finish or cancellation does not move it.',
       terminalBehavior: 'No further step transitions are possible.',
       effects: [],
-      position: { x: 0, y: 396 },
+      position: { x: 0, y: ROW * 3 },
     },
     {
       id: 'Skipped',
@@ -82,7 +85,7 @@ export const stepMachine = {
       considerations: 'The model does not show a path from Skipped back to Ready.',
       terminalBehavior: 'No further step transitions are possible.',
       effects: [],
-      position: { x: 0, y: 528 },
+      position: { x: 0, y: ROW * 4 },
     },
     {
       id: 'Failed',
@@ -94,7 +97,7 @@ export const stepMachine = {
       considerations: retryNote,
       terminalBehavior: 'No further step transitions are possible.',
       effects: [],
-      position: { x: COL1, y: 528 },
+      position: { x: COL1, y: ROW * 4 },
     },
     {
       id: 'Cancelled',
@@ -108,7 +111,7 @@ export const stepMachine = {
         'Pending has no local arrow to Cancelled. A pending step still ends here when the sequence ends. Completed, Skipped, and Failed steps are not described as changing again.',
       terminalBehavior: 'No further step transitions are possible.',
       effects: ['client-response', 'sequence-cancellation'],
-      position: { x: COL1, y: 396 },
+      position: { x: COL1, y: ROW * 3 },
     },
   ],
   transitions: [
@@ -165,8 +168,8 @@ export const stepMachine = {
       route: {
         kind: 'polyline',
         bends: [
-          { x: -36, y: 166 },
-          { x: -36, y: 562 },
+          { x: -24, y: ROW + mid },
+          { x: -24, y: ROW * 4 + mid },
         ],
       },
     },
@@ -185,9 +188,9 @@ export const stepMachine = {
       route: {
         kind: 'polyline',
         bends: [
-          { x: 120, y: 232 },
-          { x: 222, y: 232 },
-          { x: 222, y: 378 },
+          { x: NODE_W * 0.88, y: between(1) },
+          { x: COL1 + NODE_W * 0.28, y: between(1) },
+          { x: COL1 + NODE_W * 0.28, y: ROW * 3 - 16 },
         ],
       },
     },
@@ -244,10 +247,10 @@ export const stepMachine = {
       route: {
         kind: 'polyline',
         bends: [
-          { x: 120, y: 348 },
-          { x: 158, y: 348 },
-          { x: 158, y: 492 },
-          { x: 252, y: 492 },
+          { x: NODE_W * 0.88, y: between(2) },
+          { x: NODE_W + 12, y: between(2) },
+          { x: NODE_W + 12, y: ROW * 4 - 18 },
+          { x: COL1 + NODE_W / 2, y: ROW * 4 - 18 },
         ],
       },
     },
@@ -266,8 +269,8 @@ export const stepMachine = {
       route: {
         kind: 'polyline',
         bends: [
-          { x: 170, y: 298 },
-          { x: 170, y: 444 },
+          { x: NODE_W + 12, y: ROW * 2 + mid },
+          { x: NODE_W + 12, y: ROW * 3 + NODE_H * 0.7 },
         ],
       },
     },

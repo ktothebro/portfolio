@@ -1,7 +1,9 @@
 import type { LifecycleMachine } from './types';
-import { COL1, NODE_W } from './types';
+import { COL1, NODE_H, NODE_W, ROW } from './types';
 
 const right = COL1 + NODE_W;
+const mid = NODE_H / 2;
+const between = (row: number) => row * ROW + NODE_H + (ROW - NODE_H) / 2;
 
 export const sequenceMachine = {
   id: 'sequence',
@@ -33,7 +35,7 @@ export const sequenceMachine = {
         'Pause, finish, fail, and cancel are separate outcomes. Finishing and cancelling also settle unfinished steps; inspect those transitions for the cross-lifecycle result.',
       terminalBehavior: null,
       effects: [],
-      position: { x: 0, y: 132 },
+      position: { x: 0, y: ROW },
     },
     {
       id: 'Paused',
@@ -45,7 +47,7 @@ export const sequenceMachine = {
       considerations: 'Work can resume, returning to Running, or the sequence can be cancelled without resuming.',
       terminalBehavior: null,
       effects: [],
-      position: { x: COL1, y: 132 },
+      position: { x: COL1, y: ROW },
     },
     {
       id: 'Finished',
@@ -58,7 +60,7 @@ export const sequenceMachine = {
         'Finished is success for the assignment. Unfinished steps are cancelled rather than left open.',
       terminalBehavior: 'No further sequence transitions are possible.',
       effects: ['client-response'],
-      position: { x: 0, y: 264 },
+      position: { x: 0, y: ROW * 2 },
     },
     {
       id: 'Cancelled',
@@ -71,7 +73,7 @@ export const sequenceMachine = {
         'Those are three incoming transitions into one terminal state, not three different endings.',
       terminalBehavior: 'No further sequence transitions are possible.',
       effects: ['sequence-cancellation'],
-      position: { x: COL1, y: 264 },
+      position: { x: COL1, y: ROW * 2 },
     },
     {
       id: 'Failed',
@@ -84,7 +86,7 @@ export const sequenceMachine = {
         'The model defines the transition into Failed. It does not define a sequence-level retry or a return to Running. Step retry applies only while a step is In progress.',
       terminalBehavior: 'No further sequence transitions are possible.',
       effects: [],
-      position: { x: 0, y: 396 },
+      position: { x: 0, y: ROW * 3 },
     },
   ],
   transitions: [
@@ -115,8 +117,8 @@ export const sequenceMachine = {
       route: {
         kind: 'polyline',
         bends: [
-          { x: right + 40, y: 34 },
-          { x: right + 40, y: 298 },
+          { x: right + 28, y: mid },
+          { x: right + 28, y: ROW * 2 + mid },
         ],
       },
     },
@@ -147,9 +149,9 @@ export const sequenceMachine = {
       route: {
         kind: 'polyline',
         bends: [
-          { x: 120, y: 220 },
-          { x: 160, y: 220 },
-          { x: 160, y: 298 },
+          { x: NODE_W * 0.88, y: between(1) },
+          { x: NODE_W + 12, y: between(1) },
+          { x: NODE_W + 12, y: ROW * 2 + mid },
         ],
       },
     },
@@ -181,8 +183,8 @@ export const sequenceMachine = {
       route: {
         kind: 'polyline',
         bends: [
-          { x: -36, y: 166 },
-          { x: -36, y: 430 },
+          { x: -24, y: ROW + mid },
+          { x: -24, y: ROW * 3 + mid },
         ],
       },
     },

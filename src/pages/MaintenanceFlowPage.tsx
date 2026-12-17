@@ -62,11 +62,6 @@ export function MaintenanceFlowPage() {
     setAnswers({});
   }
 
-  function reset() {
-    setPhase('ask-first');
-    setAnswers({});
-  }
-
   function chooseFirst(optionId: string) {
     if (phase !== 'ask-first') {
       return;
@@ -87,18 +82,6 @@ export function MaintenanceFlowPage() {
     }
     setAnswers((current) => (current.q2 ? current : { q1: current.q1, q2: optionId }));
     setPhase('done');
-  }
-
-  function back() {
-    if (phase === 'done') {
-      setAnswers((current) => ({ q1: current.q1 }));
-      setPhase('ask-second');
-      return;
-    }
-    if (phase === 'ask-second') {
-      setAnswers({});
-      setPhase('ask-first');
-    }
   }
 
   return (
@@ -234,18 +217,11 @@ export function MaintenanceFlowPage() {
       </section>
 
       <section className="mf-artifact" aria-labelledby="mf-artifact-title">
-        <div className="mf-artifact__head">
-          <div>
-            <h2 id="mf-artifact-title">Behind the Request</h2>
-          </div>
-          <button type="button" className="mf-text-button" onClick={reset}>
-            Reset
-          </button>
-        </div>
+        <h2 id="mf-artifact-title">Behind the Request</h2>
         <p className="mf-note">
-          Scripted scenarios, not a live resident or manager product. Answers are fixed so the
-          pipeline can be inspected step by step.
+          Select a scenario to explore how MaintenanceFlow turns a resident report into a work order.
         </p>
+        <p className="mf-disclosure">Interactive demonstration using scripted responses.</p>
 
         <div className="mf-scenarios" role="group" aria-label="Maintenance scenarios">
           {(['faucet', 'heater', 'emergency'] as const).map((id) => (
@@ -408,12 +384,6 @@ export function MaintenanceFlowPage() {
               </dl>
             </section>
           </div>
-        </div>
-
-        <div className="mf-controls">
-          <button type="button" onClick={back} disabled={phase === 'ask-first'}>
-            Back
-          </button>
         </div>
       </section>
 
